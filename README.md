@@ -2,7 +2,7 @@
 
 Reproductor de música personal con una interfaz web adaptable y una base inicial para empaquetarlo como aplicación móvil mediante **Capacitor**.
 
-> Estado del repositorio: existe una aplicación web funcional en `PlayMusic-apk/www/index.html` y una configuración inicial de Capacitor 7. La estructura actual todavía no contiene los proyectos nativos completos de Android e iOS ni un flujo de compilación/publicación para ambas plataformas.
+> Estado del repositorio: aplicación web existente, configuración Capacitor 7 ampliada para Android e iOS y workflow de GitHub Actions para generar builds de prueba y capturas desde emuladores. Los proyectos nativos se generan durante la compilación automatizada; la reproducción en segundo plano y la integración multimedia nativa siguen pendientes.
 
 ## Contenido
 
@@ -38,12 +38,12 @@ Los formatos anunciados por la interfaz incluyen MP3, WAV, OGG, M4A y FLAC. La r
 | Capacitor | Configuración inicial, versión 7 |
 | Dependencia Android | Declarada en `package.json` |
 | Proyecto nativo Android | No está incluido en el repositorio |
-| Dependencia iOS | No está declarada |
+| Dependencia iOS | Declarada en `package.json` |
 | Proyecto nativo iOS | No está incluido en el repositorio |
 | Identificador configurado | `com.marea.reproductor` |
 | Nombre configurado | `Play Músic` |
-| Compilación automatizada | No se encontró un workflow de GitHub Actions |
-| Capturas verificadas de Android/iOS | Pendientes de generar desde builds ejecutándose en dispositivos o emuladores |
+| Compilación automatizada | Workflow `.github/workflows/mobile-build.yml` para Android e iOS Simulator |
+| Capturas verificadas de Android/iOS | El workflow las genera desde emuladores y las publica en `docs/screenshots/` si ambos builds terminan correctamente |
 
 Por tanto, **la configuración actual no significa que ya existan APK, AAB o IPA listos para distribuir**.
 
@@ -51,15 +51,17 @@ Por tanto, **la configuración actual no significa que ya existan APK, AAB o IPA
 
 La opción más directa es conservar la interfaz actual y completar la integración con Capacitor. Así se comparte la mayor parte del código entre plataformas y se evita mantener dos aplicaciones independientes.
 
-### 1. Completar Capacitor
+### 1. Generar los proyectos nativos
 
-Desde la carpeta `PlayMusic-apk`:
+La dependencia `@capacitor/ios` ya está declarada junto con Android. Los proyectos nativos se generan durante el workflow para evitar mantener archivos generados desactualizados dentro del repositorio.
+
+Para hacerlo localmente desde `PlayMusic-apk`:
 
 ```bash
 npm install
-npm install @capacitor/ios
 npx cap add android
 npx cap add ios
+npx cap sync
 ```
 
 El proyecto Android se compila con Android Studio. El proyecto iOS se abre y compila con Xcode en macOS.
@@ -112,29 +114,33 @@ Se debe comprobar que playlists, favoritos, ajustes y biblioteca sobrevivan al r
 
 ## Capturas de pantalla
 
-Las capturas deben mostrar la aplicación real ejecutándose, no imágenes conceptuales. En esta revisión del repositorio no hay capturas verificables de la app en Android o iOS y tampoco hay proyectos nativos compilados desde los que obtenerlas. Para no presentar mockups como si fueran pruebas de funcionamiento, esta sección queda pendiente de los primeros builds.
+El workflow `.github/workflows/mobile-build.yml` compila el APK Android, construye la app para iOS Simulator y captura la pantalla inicial de ambos emuladores. Si los dos procesos terminan correctamente, publica las imágenes en este repositorio.
 
-Cuando estén disponibles, se recomienda añadir estas imágenes al repositorio:
+**Android**
 
-| Archivo | Pantalla que debe mostrar |
-|---|---|
-| `docs/screenshots/android-home.png` | Inicio y biblioteca en Android |
-| `docs/screenshots/android-player.png` | Reproductor activo y controles |
-| `docs/screenshots/android-playlists.png` | Listas de reproducción |
-| `docs/screenshots/ios-home.png` | Inicio y biblioteca en iPhone |
-| `docs/screenshots/ios-player.png` | Reproductor activo y controles en iPhone |
-| `docs/screenshots/ios-settings.png` | Ajustes en iPhone |
+![RTMusic ejecutándose en el emulador Android](docs/screenshots/android-home.png)
 
-Las imágenes se insertarán aquí una vez capturadas desde emuladores o dispositivos reales. Se recomienda mantener las capturas actualizadas cuando cambie la interfaz.
+**iOS**
+
+![RTMusic ejecutándose en el simulador de iPhone](docs/screenshots/ios-home.png)
+
+Las primeras imágenes aparecerán después de que finalice correctamente la primera ejecución del workflow. Son capturas de los emuladores, no mockups.
 
 ## Desarrollo y compilación
 
 ### Requisitos
 
 - Node.js compatible con Capacitor 7.
-- Android Studio y Android SDK para Android.
-- macOS con Xcode para compilar y firmar iOS.
+- GitHub Actions habilitado en el repositorio.
+- Android SDK y Java 21 (configurados por el workflow).
+- macOS con Xcode (runner de GitHub Actions) para compilar iOS Simulator.
 - Un dispositivo físico de cada plataforma para validar audio, permisos y reproducción en segundo plano.
+
+### Compilación automatizada
+
+El workflow se ejecuta al cambiar archivos de `PlayMusic-apk/` o al actualizar el propio workflow. También se puede iniciar manualmente desde **GitHub → Actions → Build Android and iOS → Run workflow**.
+
+Genera los artefactos `rtmusic-android-apk` y `rtmusic-ios-simulator-app`, además de las capturas de pantalla. El paquete iOS generado es para simulador y **no es un IPA listo para App Store**.
 
 ### Sincronizar cambios web con los proyectos nativos
 
@@ -172,13 +178,15 @@ La aprobación no está garantizada por el hecho de compilar la aplicación. Hay
 ## Próximos pasos
 
 - [ ] Definir el nombre e identificador definitivos de RTMusic.
-- [ ] Completar los proyectos Android e iOS de Capacitor.
+- [x] Configurar la generación automatizada de proyectos Android e iOS de Capacitor.
+- [x] Añadir compilación de prueba y capturas de emuladores en GitHub Actions.
 - [ ] Implementar importación nativa de archivos de audio.
 - [ ] Añadir reproducción en segundo plano y controles del sistema.
 - [ ] Verificar persistencia y compatibilidad de formatos.
 - [ ] Probar en dispositivos Android y iPhone.
-- [ ] Generar capturas reales y añadirlas a `docs/screenshots/`.
-- [ ] Configurar compilaciones automatizadas y preparar la publicación.
+- [ ] Ejecutar y validar el primer workflow de Android e iOS.
+- [ ] Implementar reproducción en segundo plano y controles multimedia nativos.
+- [ ] Probar en dispositivos físicos y preparar la publicación firmada.
 
 ## Licencia
 
