@@ -20,6 +20,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: main
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
@@ -67,6 +69,22 @@ jobs:
           path: docs/screenshots/android-home.png
           if-no-files-found: error
           retention-days: 14
+      - name: Prepare Android release APK
+        run: cp PlayMusic-apk/android/app/build/outputs/apk/debug/app-debug.apk RTMusic-Android-beta.apk
+      - name: Publish Android beta download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-beta
+          target_commitish: main
+          name: RTMusic Android Beta
+          body: |
+            APK de prueba de RTMusic generado y ejecutado en el emulador Android.
+            Instala el archivo en un dispositivo Android. Esta versión beta aún no está firmada para Google Play.
+          prerelease: true
+          make_latest: false
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          files: RTMusic-Android-beta.apk
 
   ios:
     name: iOS simulator build and screenshot
@@ -75,6 +93,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: main
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
@@ -131,6 +151,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: main
       - name: Download screenshots
         uses: actions/download-artifact@v4
         with:
