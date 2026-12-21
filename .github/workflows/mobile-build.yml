@@ -1,0 +1,150 @@
+name: Build Android and iOS
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "PlayMusic-apk/**"
+      - ".github/workflows/mobile-build.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    name: Android APK and emulator screenshot
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Install dependencies
+        working-directory: PlayMusic-apk
+        run: npm install --no-audit --no-fund
+      - name: Generate Android project
+        working-directory: PlayMusic-apk
+        run: |
+          npx cap add android
+          npx cap sync android
+      - name: Build debug APK
+        working-directory: PlayMusic-apk/android
+        run: ./gradlew --no-daemon assembleDebug
+      - name: Save APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: rtmusic-android-apk
+          path: PlayMusic-apk/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+      - name: Run Android emulator and capture screen
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          script: |
+            adb install PlayMusic-apk/android/app/build/outputs/apk/debug/app-debug.apk
+            adb shell monkey -p com.marea.reproductor 1
+            sleep 12
+            mkdir -p docs/screenshots
+            adb exec-out screencap -p > docs/screenshots/android-home.png
+      - name: Upload Android screenshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-screenshots
+          path: docs/screenshots/android-home.png
+          if-no-files-found: error
+          retention-days: 14
+
+  ios:
+    name: iOS simulator build and screenshot
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        working-directory: PlayMusic-apk
+        run: npm install --no-audit --no-fund
+      - name: Generate iOS project
+        working-directory: PlayMusic-apk
+        run: |
+          npx cap add ios
+          npx cap sync ios
+      - name: Build iOS simulator app
+        working-directory: PlayMusic-apk
+        run: |
+          xcodebuild -workspace ios/App/App.xcworkspace \
+            -scheme App \
+            -sdk iphonesimulator \
+            -configuration Debug \
+            -derivedDataPath "$RUNNER_TEMP/rtmusic-ios" \
+            CODE_SIGNING_ALLOWED=NO build
+      - name: Boot simulator and capture screen
+        working-directory: PlayMusic-apk
+        run: |
+          DEVICE_ID="$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin); print(next(x["udid"] for group in d["devices"].values() for x in group if x["name"].startswith("iPhone")))' )"
+          xcrun simctl boot "$DEVICE_ID" || true
+          xcrun simctl bootstatus "$DEVICE_ID" -b
+          xcrun simctl install "$DEVICE_ID" "$RUNNER_TEMP/rtmusic-ios/Build/Products/Debug-iphonesimulator/App.app"
+          xcrun simctl launch "$DEVICE_ID" com.marea.reproductor
+          sleep 12
+          mkdir -p ../docs/screenshots
+          xcrun simctl io "$DEVICE_ID" screenshot ../docs/screenshots/ios-home.png
+      - name: Upload iOS simulator app
+        uses: actions/upload-artifact@v4
+        with:
+          name: rtmusic-ios-simulator-app
+          path: ${{ runner.temp }}/rtmusic-ios/Build/Products/Debug-iphonesimulator/App.app
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload iOS screenshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-screenshots
+          path: docs/screenshots/ios-home.png
+          if-no-files-found: error
+          retention-days: 14
+
+  publish-screenshots:
+    name: Publish real emulator screenshots
+    needs:
+      - android
+      - ios
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Download screenshots
+        uses: actions/download-artifact@v4
+        with:
+          pattern: "*-screenshots"
+          path: docs/screenshots
+          merge-multiple: true
+      - name: Commit screenshots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/screenshots/*.png
+          if git diff --cached --quiet; then
+            echo "No screenshot changes to publish."
+            exit 0
+          fi
+          git commit -m "docs: add Android and iOS simulator screenshots"
+          git push
