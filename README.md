@@ -2,6 +2,13 @@
 
 Reproductor de música personal con una interfaz web adaptable y una base inicial para empaquetarlo como aplicación móvil mediante **Capacitor**.
 
+## Descarga de la aplicación
+
+- **Android (APK beta):** [Descargar RTMusic para Android](https://github.com/Dodriandx1/RTMusic/releases/tag/android-beta).
+- La descarga se publica automáticamente después de compilar e instalar correctamente la app en el emulador Android.
+- **iOS:** el workflow genera una compilación para simulador; no equivale a un IPA instalable en un iPhone. Para distribuir en iPhone hace falta una compilación firmada con Xcode.
+
+
 > Estado del repositorio: aplicación web existente, configuración Capacitor 7 ampliada para Android e iOS y workflow de GitHub Actions para generar builds de prueba y capturas desde emuladores. Los proyectos nativos se generan durante la compilación automatizada; la reproducción en segundo plano y la integración multimedia nativa siguen pendientes.
 
 ## Contenido
@@ -42,7 +49,7 @@ Los formatos anunciados por la interfaz incluyen MP3, WAV, OGG, M4A y FLAC. La r
 | Proyecto nativo iOS | No está incluido en el repositorio |
 | Identificador configurado | `com.marea.reproductor` |
 | Nombre configurado | `Play Músic` |
-| Compilación automatizada | Workflow `.github/workflows/mobile-build.yml` para Android e iOS Simulator |
+| Compilación automatizada | Workflow `.github/workflows/mobile-build.yml` para Android e iOS Simulator, con publicación de APK beta en Releases |
 | Capturas verificadas de Android/iOS | El workflow las genera desde emuladores y las publica en `docs/screenshots/` si ambos builds terminan correctamente |
 
 Por tanto, **la configuración actual no significa que ya existan APK, AAB o IPA listos para distribuir**.
@@ -140,7 +147,7 @@ Las primeras imágenes aparecerán después de que finalice correctamente la pri
 
 El workflow se ejecuta al cambiar archivos de `PlayMusic-apk/` o al actualizar el propio workflow. También se puede iniciar manualmente desde **GitHub → Actions → Build Android and iOS → Run workflow**.
 
-Genera los artefactos `rtmusic-android-apk` y `rtmusic-ios-simulator-app`, además de las capturas de pantalla. El paquete iOS generado es para simulador y **no es un IPA listo para App Store**.
+Genera los artefactos `rtmusic-android-apk` y `rtmusic-ios-simulator-app`, además de las capturas de pantalla. Si Android pasa la prueba de instalación y arranque, publica `RTMusic-Android-beta.apk` en [Releases](https://github.com/Dodriandx1/RTMusic/releases/tag/android-beta). El paquete iOS generado es para simulador y **no es un IPA listo para App Store**.
 
 ### Sincronizar cambios web con los proyectos nativos
 
