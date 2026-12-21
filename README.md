@@ -33,7 +33,8 @@ La aplicación web que está en `PlayMusic-apk/www/index.html` ya implementa est
 - **Favoritos y búsqueda:** organización y localización de canciones.
 - **Ajustes:** tema claro/oscuro/automático, personalización visual, volumen, velocidad, repetición, reproducción aleatoria y temporizador de apagado.
 - **Ecualizador:** controles de ecualización implementados en la experiencia web.
-- **Persistencia local:** preferencias y datos de la aplicación guardados en el almacenamiento del navegador.
+- **Persistencia local:** preferencias y datos de la aplicación guardados en el almacenamiento local.
+- **Biblioteca importada:** las canciones seleccionadas se guardan en IndexedDB para recuperarlas al volver a abrir la app; en Android/iOS se abre el selector de archivos del sistema.
 
 Los formatos anunciados por la interfaz incluyen MP3, WAV, OGG, M4A y FLAC. La reproducción real de cada formato depende del soporte del motor de audio del dispositivo y del navegador/WebView.
 
